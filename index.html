@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="movil.css" />
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+  <div class="bg-veil" id="bgVeil" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <nav class="tabs" aria-label="Secciones">
+      <button type="button" class="tab is-active" data-tab="all">Todas</button>
+      <button type="button" class="tab" data-tab="keyy">Keyy</button>
+      <button type="button" class="tab" data-tab="ili">Ili</button>
+      <button type="button" class="tab" data-tab="calendar">Calendar</button>
+    </nav>
+
+    <div class="controls">
+      <button type="button" class="icon-tool" id="openCustomizeBtn" title="Personalizar" aria-label="Personalizar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </button>
+      <button type="button" class="btn-upload" id="openUploadBtn">Subir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Vista de muro (Todas / Keyy / Ili) -->
+    <section class="board" id="board" aria-live="polite"></section>
+    <p class="empty-state" id="emptyState" hidden>Sin fotos aún.</p>
+
+    <!-- Vista Calendar (polaroids en cuerda, sin meses fijos, ilimitadas) -->
+    <section class="calendar-view" id="calendarView" hidden>
+      <div class="calendar-actions">
+        <button type="button" class="btn-upload" id="addPolaroidBtn">+ Polaroid</button>
+      </div>
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+    </section>
+  </main>
+
+  <!-- Modal Subir foto al muro -->
+  <dialog class="modal" id="uploadModal">
+    <form method="dialog" class="modal-card" id="uploadForm">
+      <div class="modal-head">
+        <h2>Subir</h2>
+        <button type="button" class="icon-close" id="closeUploadBtn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <label class="field">
+        <span>Imagen</span>
+        <input type="file" id="photoInput" accept="image/*" required />
+      </label>
+
+      <div class="field-row">
+        <div class="field">
+          <span>Autoría</span>
+          <div class="segmented">
+            <label class="seg-opt">
+              <input type="radio" name="author" value="keyy" checked />
+              <span>Keyy</span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="author" value="ili" />
+              <span>Ili</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Fecha</span>
+          <input type="date" id="dateInput" required />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Nota (opcional)</span>
+        <input type="text" id="noteInput" maxlength="80" placeholder="Escribe algo breve..." />
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelUploadBtn">Cancelar</button>
+        <button type="submit" class="btn-upload">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Personalizar (Color, tema y fondo) -->
+  <dialog class="modal" id="customizeModal">
+    <div class="modal-card customize-card">
+      <div class="modal-head">
+        <div>
+          <h2>Personalizar esta página</h2>
+          <p class="subtitle">Color y tema</p>
+        </div>
+        <button type="button" class="icon-close" id="closeCustomizeBtn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="theme-modes" id="themeModes">
+        <button type="button" class="mode-btn is-active" data-mode="light">Claro</button>
+        <button type="button" class="mode-btn" data-mode="dark">Oscuro</button>
+        <button type="button" class="mode-btn" data-mode="warm">Cálido</button>
+        <button type="button" class="mode-btn" data-mode="auto">Automático</button>
+      </div>
+
+      <div class="swatch-grid" id="swatchGrid" aria-label="Paleta de colores"></div>
+
+      <div class="bg-controls">
+        <label class="btn-ghost file-btn">
+          <span>Subir fondo</span>
+          <input type="file" id="bgInput" accept="image/*" hidden />
+        </label>
+        <button type="button" class="btn-ghost" id="removeBgBtn">Eliminar fondo</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelCustomizeBtn">Cancelar</button>
+        <button type="button" class="btn-upload" id="saveCustomizeBtn">Listo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Ver foto del muro -->
+  <dialog class="modal" id="viewModal">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-head">
+        <div class="view-meta">
+          <span class="badge" id="viewAuthor"></span>
+          <span id="viewDate"></span>
+        </div>
+        <button type="button" class="icon-close" id="closeViewBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <img id="viewImage" class="view-img" alt="" />
+      <p class="view-note" id="viewNote"></p>
+      <div class="modal-actions between">
+        <button type="button" class="btn-danger" id="deleteEntryBtn">Eliminar</button>
+        <button type="button" class="btn-upload" id="doneViewBtn">Listo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
